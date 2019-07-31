@@ -177,3 +177,19 @@ namespace Xon
     }
 }
 ```
+# Example Usage
+```C#
+// Copyright (c) 2019 최선웅
+// Distributed under the BSD License, Version 1.0.
+private void Form1_Load(object sender, EventArgs e)
+{
+    var xarr = new Xon.
+    xarr.Add("68");
+    xarr.Add("68.0");
+    xarr.Add("\"This is string.{STFU<>}\r\n\tA\"");
+    var xon = new Xon.XonObject();
+    xon.Add("key", "value");
+    xon.Add("key2", xarr);
+    System.Console.WriteLine($"{xon.ToString(true)}");
+}
+```
