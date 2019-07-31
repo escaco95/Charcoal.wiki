@@ -134,10 +134,12 @@ namespace Xon
     public class XonValue : XonElement
     {
         public string RawValue { get; set; }
+        public string TypeIdentifier { get; set; }
         public XonValue()
         {
             Type = XonElementType.Value;
             RawValue = string.Empty;
+            TypeIdentifier = string.Empty;
         }
         public override XmlDocument ToXmlDocument(XmlElement xmlElement = null)
         {
@@ -154,6 +156,8 @@ namespace Xon
             }
 
             var curElement = xmlDocument.CreateElement("VALUE");
+            if(!string.IsNullOrEmpty(TypeIdentifier))
+                curElement.SetAttribute("type", TypeIdentifier);
             curElement.SetAttribute("value", RawValue);
             xmlElement.AppendChild(curElement);
 
