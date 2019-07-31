@@ -1,8 +1,12 @@
 # Xon Restriction Rule
 ```C#
+// Copyright (c) 2019 최선웅
+// Distributed under the BSD License, Version 1.0.
 ```
 # Rule Based Xon Editor
 ```C#
+// Copyright (c) 2019 최선웅
+// Distributed under the BSD License, Version 1.0.
 ```
 # Xon Source Code
 ```C#
