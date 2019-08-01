@@ -1,3 +1,21 @@
+# Idea
+TreeView
+XON -> OBJ,LST,VAR can be added to this
+Display as : <XON>
+OBJ -> PARAM-OBJ,PARAM-LST,PARAM-VAR can be added to this
+Display as : {OBJECT}
+LST -> OBJ,LST,VAR can be added to this
+Display as : [LIST]
+VAR -> Leaf node
+Display as : Value
+
+PARAM-OBJ -> PARAM-OBJ,PARAM-LST,PARAM-VAR can be added to this
+Display as : "KeyName" : {OBJECT}
+PARAM-LST -> OBJ,LST,VAR can be added to this
+Display as : "KeyName" : [LIST]
+PARAM-VAR -> Leaf node
+Display as : "KeyName" : Value
+
 # Xon Restriction Rule
 ```C#
 // Copyright (c) 2019 최선웅
