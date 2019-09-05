@@ -25,6 +25,8 @@ public class HistorizedProgramTaskCollection
     public HistorizedProgramTask RedoTask { get { return (Redoable) ? RedoTasks[0] : null; } }
     public void Undo()
     {
+        if (!Undoable)
+            throw new System.InvalidOperationException("HistorizedProgramTaskCollection.Undoable was 'false'");
         HistorizedProgramTask task = UndoTasks[0];
         UndoTasks.RemoveAt(0);
         RedoTasks.Insert(0,task);
@@ -32,6 +34,8 @@ public class HistorizedProgramTaskCollection
     }
     public void Redo()
     {
+        if (!Redoable)
+            throw new System.InvalidOperationException("HistorizedProgramTaskCollection.Redoable was 'false'");
         HistorizedProgramTask task = RedoTasks[0];
         RedoTasks.RemoveAt(0);
         UndoTasks.Insert(0, task);
