@@ -116,7 +116,7 @@ namespace _20190905
 }
 
 ```
-## Example Usage of Undo/Redo ProgramTask with HistorizedProgramTaskCollection
+## Example Usage of Undo/Redo ProgramTask using HistorizedProgramTaskCollection
 ```C#
 using System;
 using System.Windows.Forms;
