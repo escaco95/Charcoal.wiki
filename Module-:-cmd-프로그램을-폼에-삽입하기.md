@@ -1,4 +1,5 @@
 # EmbeddedConsole.cs
+## 2019.09.25
 ```C#
 using System;
 using System.Collections.Concurrent;
@@ -14,6 +15,7 @@ namespace Charcoal
         private volatile bool _isRunning = false;
         private volatile bool _isBusy = false;
         private readonly ConcurrentQueue<string> _messages = new ConcurrentQueue<string>();
+        public volatile ConcurrentDictionary<string, string> CommandResults = new ConcurrentDictionary<string, string>();
 
         public bool IsRunning { get { return _isRunning; } }
         public bool IsStopped { get { return !_isRunning; } }
@@ -58,13 +60,15 @@ namespace Charcoal
             _process.OutputDataReceived += (s, e) => {
                 string data = e.Data;
                 if (!string.IsNullOrWhiteSpace(data))
+                    if(!this.IsDisposed)
                     Invoke(new Action(() => _messages.Enqueue(data)));
             };
             _process.ErrorDataReceived += (s, e) =>
             {
                 string data = e.Data;
                 if (!string.IsNullOrWhiteSpace(data))
-                    Invoke(new Action(() => _messages.Enqueue(data)));
+                    if (!this.IsDisposed)
+                        Invoke(new Action(() => _messages.Enqueue(data)));
             };
             _process.StartInfo = procStartInfo;
 
@@ -164,6 +168,20 @@ namespace Charcoal
                 while (_messages.TryDequeue(out newOutput))
                 {
                     output = true;
+                    if (newOutput.StartsWith("<CMDOUTPUT>"))
+                    {
+                        string[] outputs = newOutput.Split(' ');
+                        if (outputs.Length >= 3)
+                        {
+                            var param = outputs[2];
+                            for(var i = 3; i < outputs.Length; i++)
+                                param += $" {outputs[i]}";
+                            string tmpout = string.Empty;
+                            CommandResults.TryRemove(outputs[1], out tmpout);
+                            CommandResults.TryAdd(outputs[1], param);
+                        }
+                        continue;
+                    }
                     if (newOutput.EndsWith("#Done"))
                     {
                         if (_isBusy)
