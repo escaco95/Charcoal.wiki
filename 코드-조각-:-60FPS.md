@@ -9,10 +9,14 @@ namespace WindowsFormsApp2
 {
     public partial class UserControl1 : UserControl
     {
+        readonly Rectangle DocRect = new Rectangle(-25000, -25000, 50000, 50000);
+
         volatile bool IsRunning = true;
+        long CurrentFrame = 0;
         double Fps = 0.0;
         public UserControl1()
         {
+            ResizeRedraw = false;
             InitializeComponent();
             if (DesignMode)
                 IsRunning = false;
@@ -30,10 +34,7 @@ namespace WindowsFormsApp2
             Invalidate();
         }
 
-        protected override void OnPaintBackground(PaintEventArgs e)
-        {
-            /**/
-        }
+        protected override void OnPaintBackground(PaintEventArgs e) {/**/}
 
         BufferedGraphics Buffer = null;
         Size BufferSize = new Size(0, 0);
@@ -47,7 +48,31 @@ namespace WindowsFormsApp2
             }
             Graphics g = Buffer.Graphics;
 
-            g.Clear(Color.Black);
+            g.Clear(Color.FromArgb(24, 24, 24));
+
+            g.ResetTransform();
+            var mxt = 1.0F / Math.Max(1.0F, CurrentFrame/30.0F);
+            g.TranslateTransform(ClientSize.Width / 2, ClientSize.Height / 2);
+            g.ScaleTransform(mxt, mxt);
+            g.TranslateTransform(CurrentFrame, 0.0F);
+
+            g.FillRectangle(new SolidBrush(Color.FromArgb(45, 45, 48)), DocRect);
+
+            for (var v = DocRect.Top; v <= DocRect.Bottom; v += 25)
+            {
+                g.DrawLine(new Pen(Color.FromArgb(32, 32, 32)), v, DocRect.Top, v, DocRect.Bottom);
+                g.DrawLine(new Pen(Color.FromArgb(32, 32, 32)), DocRect.Left, v, DocRect.Right, v);
+            }
+            for (var v = DocRect.Top; v <= DocRect.Bottom; v += 100)
+            {
+                g.DrawLine(new Pen(Color.FromArgb(63, 63, 70)), v, DocRect.Top, v, DocRect.Bottom);
+                g.DrawLine(new Pen(Color.FromArgb(63, 63, 70)), DocRect.Left, v, DocRect.Right, v);
+            }
+            for (var v = DocRect.Top; v <= DocRect.Bottom; v += 400)
+            {
+                g.DrawLine(new Pen(Color.FromArgb(171, 171, 171)), v, DocRect.Top, v, DocRect.Bottom);
+                g.DrawLine(new Pen(Color.FromArgb(171, 171, 171)), DocRect.Left, v, DocRect.Right, v);
+            }
 
             Buffer.Render(e.Graphics);
         }
@@ -56,8 +81,8 @@ namespace WindowsFormsApp2
         {
             Stopwatch gameLoopTicks = Stopwatch.StartNew();
             long lastTime = gameLoopTicks.ElapsedTicks;
-            double amountOfTicks = 60.0;
-            double ns = 100000/amountOfTicks;
+            double amountOfTicks = 30.0;
+            double ns = Stopwatch.Frequency/amountOfTicks;
             double delta = 0;
             long timer = gameLoopTicks.ElapsedMilliseconds;
             int frames = 0;
@@ -69,15 +94,17 @@ namespace WindowsFormsApp2
                 while (delta >= 1)
                 {
                     this.Invoke(new Action(() => Tick()));
+                    CurrentFrame++;
                     frames++;
                     delta--;
                 }
 
+                this.Invoke(new Action(() => Render()));
+
                 if (gameLoopTicks.ElapsedMilliseconds - timer > 1000)
                 {
                     timer += 1000;
-                    Fps = frames / amountOfTicks;
-                    this.Invoke(new Action(() => Render()));
+                    Fps = frames;
                     frames = 0;
                 }
             }
